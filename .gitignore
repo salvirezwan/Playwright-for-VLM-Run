@@ -8,6 +8,9 @@ __pycache__/
 # Secrets — never commit real credentials
 .env
 
+# Project-local Claude Code instructions (not tracked)
+CLAUDE.md
+
 # Playwright artifacts
 test-results/
 playwright-report/
