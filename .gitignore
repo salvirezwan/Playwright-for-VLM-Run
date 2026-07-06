@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets — never commit real credentials
+.env
+
+# Playwright artifacts
+test-results/
+playwright-report/
+
+# Node/JS reference suite (kept locally, not tracked)
+playwright-node/
+
+# Local Claude Code config (machine-specific permissions/paths)
+.claude/settings.local.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
