@@ -1,11 +1,14 @@
-"""Skills tab tests (list, filter, sort, create menu, skill detail)."""
+"""Skills tab tests (list, filter, sort, create menu, skill detail, upload)."""
+import zipfile
+
 from playwright.sync_api import expect
 
 from pages.home_page import HomePage
 from pages.skill_detail_page import SkillDetailPage
-from pages.skills_page import SkillsPage
+from pages.skills_page import SkillsPage, UploadSkillDialog
 
 SKILL = "invoice-extraction"
+UPLOAD_SKILL_NAME = "qa-upload-test-skill"
 
 
 def _open_skills(home: HomePage) -> SkillsPage:
@@ -46,3 +49,26 @@ def test_open_skill_detail(home: HomePage):
     # File tabs are switchable.
     detail.open_file("schema.json")
     expect(detail.file_button("schema.json")).to_be_visible()
+
+
+def test_upload_skill_e2e(home: HomePage, tmp_path):
+    """Create a skill by uploading a .zip (SKILL.md). Creates a real skill."""
+    skill_md = (
+        "---\n"
+        f"name: {UPLOAD_SKILL_NAME}\n"
+        "description: Temporary skill uploaded by the automated E2E test suite.\n"
+        "---\n\n"
+        "# QA Upload Test Skill\n\n"
+        "Created by an automated Playwright test to verify the upload flow.\n"
+    )
+    zip_path = tmp_path / f"{UPLOAD_SKILL_NAME}.zip"
+    with zipfile.ZipFile(zip_path, "w") as z:
+        z.writestr("SKILL.md", skill_md)
+
+    skills = _open_skills(home)
+    dialog = skills.open_upload_skill()
+    dialog.expect_open()
+    dialog.upload(zip_path)
+    # The uploaded skill appears in the table (filter to find it).
+    skills.filter_skills(UPLOAD_SKILL_NAME)
+    expect(skills.skill_row(UPLOAD_SKILL_NAME).first).to_be_visible(timeout=60000)

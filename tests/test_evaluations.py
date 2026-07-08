@@ -28,3 +28,14 @@ def test_new_evaluation_dialog(home: HomePage):
     expect(dialog.evaluator_checkbox("Field Accuracy")).to_be_checked()
     dialog.cancel()
     expect(dialog.dialog).to_be_hidden()
+
+
+def test_run_evaluation_e2e(home: HomePage):
+    """Run a real evaluation against a skill (spends credits)."""
+    evaluations = _open_evaluations(home)
+    dialog = evaluations.open_new_evaluation()
+    dialog.expect_open()
+    dialog.select_skill_source("invoice-extraction")
+    dialog.run()
+    # The dialog closes once the evaluation run starts.
+    expect(dialog.dialog).to_be_hidden(timeout=60000)

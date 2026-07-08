@@ -25,3 +25,47 @@ class ExecutionsPage:
 
     def search(self, text: str):
         self.search_input.fill(text)
+
+    def open_add(self) -> "CreateExecutionDialog":
+        """Open the 'Create a new execution' dialog."""
+        self.add_button.click()
+        return CreateExecutionDialog(self.page)
+
+
+class CreateExecutionDialog:
+    """The 'Create a new execution' dialog (Executions > Add)."""
+
+    def __init__(self, page: Page):
+        self.page = page
+        self.dialog = page.get_by_role("dialog", name="Create a new execution")
+        self.select_button = self.dialog.get_by_role("button", name="Select a Skill or Agent")
+        self.prompt_input = self.dialog.get_by_role(
+            "textbox", name="Enter instructions or leave blank to use the selected agent defaults."
+        )
+        # Primary action button (label changes once a file is attached).
+        self.submit_button = self.dialog.get_by_role("button", name="Add Files")
+
+    def expect_open(self):
+        expect(self.dialog).to_be_visible()
+
+    def select_skill(self, name: str):
+        self.select_button.click()
+        self.page.get_by_role("menuitem", name="Skills", exact=True).click()
+        browse = self.page.get_by_role("dialog", name="Browse Skills")
+        browse.get_by_role("textbox", name="Search skills...").fill(name)
+        browse.get_by_role("heading", name=name, level=3).first.click()
+
+    def set_prompt(self, text: str):
+        self.prompt_input.fill(text)
+
+    def attach_file(self, file_path):
+        # Go through the real file chooser (clicking "browse") so the app's
+        # upload handler runs; setting the hidden input directly does not.
+        with self.page.expect_file_chooser() as fc:
+            self.dialog.get_by_text("click to browse").click()
+        fc.value.set_files(str(file_path))
+
+    def submit(self):
+        """Submit the execution (enabled once a file is attached). Spends credits."""
+        expect(self.submit_button).to_be_enabled(timeout=60000)
+        self.submit_button.click()

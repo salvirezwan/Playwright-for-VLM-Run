@@ -20,3 +20,13 @@ def test_chat_media_filters_present(page: Page, base_url: str):
     chat.expect_loaded()
     for media in ("Image", "Document", "Video"):
         expect(chat.media_filter(media).first).to_be_visible()
+
+
+def test_chat_sign_in_and_send(page: Page, base_url: str, credentials: dict):
+    """Sign in to the Chat app and send a message (spends credits)."""
+    chat = ChatPage(page)
+    chat.sign_in(base_url, credentials["email"], credentials["password"])
+    chat.expect_signed_in()
+    chat.compose_and_send("Reply with a single short sentence saying hello.")
+    # The composer switches to a "Stop response" state while the assistant replies.
+    expect(page.get_by_role("button", name="Stop response")).to_be_visible(timeout=30000)

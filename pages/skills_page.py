@@ -40,6 +40,12 @@ class SkillsPage:
         """Open the Create Skill dropdown (exposes Build with Orion / Upload a skill)."""
         self.create_skill_button.click()
 
+    def open_upload_skill(self) -> "UploadSkillDialog":
+        """Open Create Skill > Upload a skill."""
+        self.create_skill_button.click()
+        self.upload_skill_item.click()
+        return UploadSkillDialog(self.page)
+
     def open_skill(self, name: str):
         """Open a skill's detail page by clicking its row."""
         self.main.get_by_role("cell", name=re.compile(re.escape(name))).first.click()
@@ -47,3 +53,22 @@ class SkillsPage:
     def skill_row(self, name: str):
         """The table row for a given skill (for assertions)."""
         return self.main.get_by_role("row", name=re.compile(re.escape(name)))
+
+
+class UploadSkillDialog:
+    """The 'Upload skill' dialog (Create Skill > Upload a skill).
+
+    Expects a .zip containing a SKILL.md with YAML frontmatter (name +
+    description) at the root.
+    """
+
+    def __init__(self, page: Page):
+        self.page = page
+        self.dialog = page.get_by_role("dialog", name="Upload skill")
+
+    def expect_open(self):
+        expect(self.dialog).to_be_visible()
+
+    def upload(self, zip_path):
+        """Select the skill .zip; the dialog uploads it."""
+        self.dialog.locator("input[type='file']").set_input_files(str(zip_path))

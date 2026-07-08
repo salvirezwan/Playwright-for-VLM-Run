@@ -36,3 +36,27 @@ def test_sidebar_navigation(home: HomePage):
         expect(home.page).to_have_url(url_ending_in(path))
         home.go_home()
         expect(home.page).to_have_url(url_ending_in("/dashboard"))
+
+
+def test_home_search_skills(home: HomePage):
+    home.search_skills("invoice")
+    home.page.wait_for_timeout(1500)
+    expect(home.main.get_by_role("heading", level=3).first).to_be_visible()
+
+
+def test_home_filter_category(home: HomePage):
+    home.filter_by("Healthcare")
+    expect(home.main.get_by_role("heading", level=3).first).to_be_visible()
+
+
+def test_home_open_skill_card(home: HomePage):
+    # Clicking a skill card opens a preview dialog (not a page navigation).
+    home.open_skill("Receipt Processing")
+    dialog = home.page.get_by_role("dialog", name="Receipt Processing")
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("button", name="Try Skill")).to_be_visible()
+
+
+def test_home_ask_composer_accepts_text(home: HomePage):
+    home.ask("Summarize this document")
+    expect(home.ask_input).to_have_value("Summarize this document")

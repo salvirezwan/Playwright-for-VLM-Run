@@ -25,6 +25,14 @@ class UsagePage:
     def view_tokens(self):
         self.tokens_button.click()
 
-    def filter_combobox(self, label: str):
-        """A named filter dropdown (e.g. 'API key', 'Skill', 'Group by')."""
-        return self.main.get_by_role("combobox", name=label)
+    def comboboxes(self):
+        """All the filter/grouping dropdowns on the page."""
+        return self.main.get_by_role("combobox")
+
+    def combobox_with_text(self, text: str):
+        """A filter dropdown located by its visible text (e.g. 'Skill', 'Group by').
+
+        These render their label and current value together (e.g. 'Skill All'),
+        so we match by contained text rather than accessible name.
+        """
+        return self.main.get_by_role("combobox").filter(has_text=text)

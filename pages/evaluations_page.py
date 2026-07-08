@@ -46,5 +46,16 @@ class NewEvaluationDialog:
     def toggle_evaluator(self, name: str):
         self.evaluator_checkbox(name).click()
 
+    def select_skill_source(self, name: str):
+        """Choose a skill as the evaluation source (Source -> Skills -> skill)."""
+        self.source_button.click()
+        self.page.get_by_role("menuitem", name="Skills", exact=True).click()
+        self.page.get_by_role("menuitem", name=name, exact=True).first.click()
+
+    def run(self):
+        """Start the evaluation (Evaluate enables once a source is chosen). Spends credits."""
+        expect(self.evaluate_button).to_be_enabled(timeout=30000)
+        self.evaluate_button.click()
+
     def cancel(self):
         self.cancel_button.click()
